@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uma carta para você 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rosa:#e8718d;
+    --rosa-escuro:#b83a5b;
+    --creme:#fbf1e1;
+    --papel:#f6e7cc;
+    --vinho:#5c1a2b;
+    --texto:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Cormorant Garamond',Georgia,serif;
+    background:#1a0a10;
+    color:var(--texto);
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  body.trancado{overflow:hidden;height:100vh}
+
+  /* ============ INTRO / ENVELOPE ============ */
+  #intro{
+    position:fixed;inset:0;z-index:100;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:
+      radial-gradient(circle at 20% 20%,rgba(255,255,255,.08),transparent 40%),
+      radial-gradient(circle at 80% 80%,rgba(232,113,141,.25),transparent 45%),
+      linear-gradient(160deg,#6b2036,#2a0d17);
+    transition:opacity 1.2s ease,visibility 1.2s;
+    padding:20px;text-align:center;
+  }
+  #intro.some{opacity:0;visibility:hidden}
+  .dica{
+    margin-top:46px;font-style:italic;font-size:1.25rem;opacity:.85;
+    animation:pulsa 2s ease-in-out infinite;
+  }
+  @keyframes pulsa{50%{opacity:.35}}
+
+  .envelope{
+    position:relative;width:min(320px,82vw);aspect-ratio:3/2;
+    background:var(--papel);
+    border-radius:6px;
+    box-shadow:0 25px 60px rgba(0,0,0,.55);
+    cursor:pointer;
+    transition:transform .9s ease;
+  }
+  .envelope::before{ /* dobras laterais e inferior */
+    content:"";position:absolute;inset:0;border-radius:6px;z-index:3;
+    background:
+      linear-gradient(to top right,transparent 49.5%,rgba(0,0,0,.08) 50%) left/50% 100% no-repeat,
+      linear-gradient(to top left,transparent 49.5%,rgba(0,0,0,.08) 50%) right/50% 100% no-repeat,
+      linear-gradient(to bottom,transparent 55%,#efdcb9 55.2%);
+    clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);
+    pointer-events:none;
+  }
+  .envelope .aba{
+    position:absolute;top:0;left:0;width:100%;height:55%;
+    background:linear-gradient(#ead4ab,#e2c898);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top;
+    transition:transform .9s ease,z-index 0s .45s;
+    z-index:5;
+    filter:drop-shadow(0 4px 4px rgba(0,0,0,.2));
+  }
+  .envelope.aberto .aba{transform:rotateX(180deg);z-index:1}
+  .selo{
+    position:absolute;left:50%;top:55%;
+    width:62px;height:62px;margin:-31px 0 0 -31px;z-index:6;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ff8fa8,var(--rosa-escuro) 70%);
+    box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 -3px 6px rgba(0,0,0,.25);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.7rem;color:#ffd9e2;
+    transition:opacity .4s,transform .4s;
+    animation:bate 1.6s ease-in-out infinite;
+  }
+  @keyframes bate{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+  .envelope.aberto .selo{opacity:0;transform:scale(.3);animation:none}
+  .cartinha{
+    position:absolute;left:6%;right:6%;top:6%;bottom:6%;z-index:2;
+    background:var(--creme);border-radius:4px;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--vinho);
+    font-family:'Great Vibes',cursive;font-size:2.1rem;
+    transition:transform 1s ease .5s;
+    box-shadow:0 2px 8px rgba(0,0,0,.2);
+  }
+  .envelope.aberto .cartinha{transform:translateY(-70%)}
+  .envelope.aberto{transform:translateY(60px)}
+
+  /* ============ FUNDO COM FOTOS ============ */
+  #fundo{position:fixed;inset:0;z-index:0;background:#1a0a10}
+  #fundo .camada{
+    position:absolute;inset:0;
+    background-size:cover;background-position:center;
+    opacity:0;transition:opacity 1.6s ease;
+    transform:scale(1.08);
+  }
+  #fundo .camada.ativa{opacity:1;animation:zoomlento 18s ease-out forwards}
+  @keyframes zoomlento{to{transform:scale(1)}}
+  #fundo::after{ /* transparência escura p/ ler o texto */
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(180deg,rgba(40,8,20,.55),rgba(40,8,20,.7));
+  }
+  #coracoes{position:fixed;inset:0;z-index:2;pointer-events:none}
+
+  /* ============ CONTEÚDO ============ */
+  main{position:relative;z-index:3;opacity:0;transition:opacity 1.5s ease 1s}
+  main.visivel{opacity:1}
+  section.pagina{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:70px 18px;
+  }
+  .cartao{
+    width:min(680px,100%);
+    background:rgba(30,6,16,.42);
+    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:18px;
+    padding:clamp(24px,5vw,46px);
+    box-shadow:0 20px 50px rgba(0,0,0,.35);
+    text-align:center;
+  }
+  h1,h2{font-family:'Great Vibes',cursive;font-weight:400;color:#ffd3de;
+        text-shadow:0 2px 14px rgba(232,113,141,.6)}
+  h1{font-size:clamp(3rem,10vw,4.8rem);line-height:1.05;margin-bottom:10px}
+  h2{font-size:clamp(2.3rem,7vw,3.3rem);margin-bottom:18px}
+  p{font-size:clamp(1.2rem,3.6vw,1.45rem);line-height:1.65;margin-bottom:1em}
+  p.assina{font-family:'Great Vibes',cursive;font-size:2.2rem;color:#ffd3de;margin-top:10px}
+
+  .rolar{display:block;margin-top:26px;font-style:italic;opacity:.8;animation:sobe 1.8s ease-in-out infinite}
+  @keyframes sobe{50%{transform:translateY(8px);opacity:.4}}
+
+  .revela{opacity:0;transform:translateY(26px);transition:opacity 1s ease,transform 1s ease}
+  .revela.on{opacity:1;transform:none}
+  .revela:nth-child(2){transition-delay:.15s}
+  .revela:nth-child(3){transition-delay:.3s}
+  .revela:nth-child(4){transition-delay:.45s}
+  .revela:nth-child(5){transition-delay:.6s}
+  #paragrafos .revela{transition-delay:0s}
+
+  /* contador */
+  .contador{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0 8px}
+  .contador div{
+    background:rgba(255,255,255,.1);border-radius:12px;padding:14px 4px;
+    border:1px solid rgba(255,255,255,.15);
+  }
+  .contador b{display:block;font-size:clamp(1.7rem,7vw,2.6rem);font-weight:600;color:#ffd3de}
+  .contador span{font-size:.95rem;opacity:.8;text-transform:uppercase;letter-spacing:.1em}
+
+  /* linha do tempo */
+  .subcap{font-style:italic;opacity:.85;margin-bottom:24px}
+  .linha{position:relative;text-align:left;padding-left:36px;margin-top:6px}
+  .linha::before{
+    content:"";position:absolute;left:11px;top:8px;bottom:8px;width:2px;
+    background:linear-gradient(#ffb3c6,rgba(255,179,198,.15));
+  }
+  .evento{position:relative;margin-bottom:24px}
+  .evento.revela{transition-delay:0s}
+  .evento .ponto{
+    position:absolute;left:-36px;top:2px;width:24px;height:24px;border-radius:50%;
+    background:var(--rosa-escuro);border:2px solid #ffd3de;color:#fff;
+    font-size:.7rem;display:flex;align-items:center;justify-content:center;
+  }
+  .evento small{display:block;font-size:.95rem;letter-spacing:.08em;text-transform:uppercase;color:#ffb3c6}
+  .evento strong{display:block;font-size:1.35rem;font-weight:600;color:#fff}
+  .evento p{font-size:1.1rem;line-height:1.5;margin:2px 0 0;opacity:.92}
+  .evento.marco .conteudo{
+    background:rgba(232,113,141,.22);border:1px solid rgba(255,179,198,.55);
+    border-radius:12px;padding:12px 14px;box-shadow:0 0 22px rgba(232,113,141,.35);
+  }
+  .evento.marco .ponto{width:32px;height:32px;left:-40px;top:0;font-size:1.05rem;animation:bate 1.8s ease-in-out infinite}
+  .evento.marco strong{font-size:1.5rem;color:#ffd3de}
+  .statsHistoria{margin-top:10px;font-style:italic}
+  .statsHistoria b{color:#ffd3de;font-style:normal;font-size:1.3em}
+
+  /* cartas viradas (motivos) */
+  .motivos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:20px}
+  .motivo{perspective:700px;height:130px;cursor:pointer}
+  .motivo .miolo{
+    position:relative;width:100%;height:100%;
+    transition:transform .8s;transform-style:preserve-3d;
+  }
+  .motivo.virado .miolo{transform:rotateY(180deg)}
+  .motivo .frente,.motivo .verso{
+    position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    display:flex;align-items:center;justify-content:center;padding:12px;
+    font-size:1.15rem;line-height:1.3;
+  }
+  .motivo .frente{
+    background:linear-gradient(135deg,var(--rosa),var(--rosa-escuro));
+    font-size:2.2rem;box-shadow:0 6px 16px rgba(0,0,0,.3);
+  }
+  .motivo .verso{
+    background:var(--creme);color:var(--vinho);transform:rotateY(180deg);
+    font-style:italic;font-weight:600;
+  }
+  .miniDica{font-size:1rem;opacity:.75;font-style:italic;margin-top:14px}
+
+  /* medidor de amor */
+  .botaoCoracao{
+    font-size:5rem;background:none;border:none;cursor:pointer;
+    filter:drop-shadow(0 0 18px rgba(255,80,120,.8));
+    transition:transform .15s;user-select:none;-webkit-user-select:none;
+  }
+  .botaoCoracao:active{transform:scale(1.35)}
+  .barra{height:14px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin:10px 0 14px}
+  .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9bb3,#ff3d6e);transition:width .25s}
+  #msgAmor{min-height:2.4em;font-style:italic}
+
+  /* ============ FINAL: SELO DA PROMESSA ============ */
+  .seloWrap{position:relative;width:176px;height:176px;margin:22px auto 6px}
+  .seloWrap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+  .seloWrap circle{fill:none;stroke-width:5}
+  .seloWrap .trilho{stroke:rgba(255,255,255,.18)}
+  .seloWrap .prog{
+    stroke:#ffb3c6;stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:339.3;
+    filter:drop-shadow(0 0 7px rgba(255,150,180,.95));
+  }
+  .seloBtn{
+    position:absolute;left:50%;top:50%;width:124px;height:124px;margin:-62px 0 0 -62px;
+    border-radius:50%;border:none;cursor:pointer;
+    background:radial-gradient(circle at 35% 30%,#ff8fa8,#b83a5b 68%,#7d1f3b);
+    box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 -5px 10px rgba(0,0,0,.3),inset 0 4px 8px rgba(255,255,255,.25);
+    color:#ffd9e2;font-size:3.3rem;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    animation:bate var(--bat,1.6s) ease-in-out infinite;
+    transition:box-shadow .3s;
+  }
+  .seloBtn::after{ /* anel fino de relevo do lacre */
+    content:"";position:absolute;inset:10px;border-radius:50%;
+    border:2px solid rgba(255,217,226,.35);pointer-events:none;
+  }
+  .seloBtn.segurando{box-shadow:0 0 44px rgba(255,90,130,.95),0 8px 22px rgba(0,0,0,.5),inset 0 -5px 10px rgba(0,0,0,.3)}
+  .seloBtn.lacrado{animation:carimbo .7s cubic-bezier(.2,1.4,.4,1) both;cursor:default}
+  @keyframes carimbo{0%{transform:scale(1.7);opacity:.2}60%{transform:scale(.88);opacity:1}100%{transform:scale(1)}}
+  #seloDica{min-height:2.6em}
+
+  #resposta{display:none}
+  #resposta.on{display:block;animation:surge 1s ease}
+  @keyframes surge{from{opacity:0;transform:scale(.8)}}
+
+  .bilhete{
+    margin:6px auto 0;width:min(440px,100%);text-align:left;
+    background:var(--creme);color:var(--vinho);border-radius:14px;
+    border:2px dashed #b83a5b;position:relative;overflow:hidden;
+    box-shadow:0 14px 34px rgba(0,0,0,.45);transform:rotate(-1.5deg);
+  }
+  .bilhete::before,.bilhete::after{ /* furinhos laterais */
+    content:"";position:absolute;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;
+    background:#2a0d17;
+  }
+  .bilhete::before{left:-15px}
+  .bilhete::after{right:-15px}
+  .blTopo{
+    background:linear-gradient(135deg,#d9345f,#a22349);color:#ffe3ea;text-align:center;
+    font-weight:600;letter-spacing:.28em;font-size:1rem;padding:11px 8px;text-transform:uppercase;
+  }
+  .blCorpo{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding:20px 26px}
+  .blCorpo small{display:block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:#a0566b}
+  .blCorpo b{display:block;font-size:1.25rem;line-height:1.2}
+  .blRodape{
+    border-top:2px dashed rgba(184,58,91,.5);padding:12px 18px 14px;text-align:center;
+    font-family:'Great Vibes',cursive;font-size:1.9rem;color:#a22349;
+  }
+
+  /* ============ POLAROIDES ============ */
+  .cartao.larga{width:min(980px,100%)}
+  .polaroids{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 14px;margin-top:26px;padding:6px 4px}
+  @media (min-width:700px){.polaroids{grid-template-columns:repeat(3,1fr);gap:34px 24px}}
+  .polaroid{
+    position:relative;background:#fff;padding:10px 10px 0;color:#4a2a33;
+    box-shadow:0 10px 24px rgba(0,0,0,.45);
+    transform:rotate(var(--r,0deg));
+    transition:transform .35s ease,box-shadow .35s ease;
+    cursor:pointer;
+  }
+  .polaroid::before{ /* fita adesiva */
+    content:"";position:absolute;top:-11px;left:50%;width:74px;height:22px;margin-left:-37px;
+    background:rgba(255,226,236,.78);transform:rotate(-3deg);
+    box-shadow:0 1px 3px rgba(0,0,0,.2);
+  }
+  .polaroid .foto{aspect-ratio:1/1;background-size:cover;background-position:center;background-color:#b98a99}
+  .polaroid figcaption{
+    font-family:'Caveat',cursive;font-weight:500;font-size:1.45rem;line-height:1.1;
+    text-align:center;padding:12px 4px 14px;
+  }
+  .polaroid:hover{transform:rotate(0deg) scale(1.06);box-shadow:0 18px 34px rgba(0,0,0,.55);z-index:3}
+  #lightbox{
+    position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+    background:rgba(10,2,6,.86);padding:20px;cursor:pointer;
+  }
+  #lightbox.on{display:flex}
+  .polaroid.grande{width:min(86vw,460px);transform:rotate(-2deg);cursor:pointer}
+  .polaroid.grande:hover{transform:rotate(-2deg)}
+
+  /* ============ PLAYER (estilo Spotify) ============ */
+  .playerCard{
+    width:min(400px,100%);
+    background:linear-gradient(180deg,#2e2e2e 0%,#191919 55%,#0f0f0f 100%);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:26px;
+    padding:20px 22px 26px;
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    color:#fff;text-align:left;
+    box-shadow:0 25px 60px rgba(0,0,0,.6);
+  }
+  .plTopo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .plTopo .centro{text-align:center;line-height:1.4}
+  .plTopo small{display:block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#a7a7a7}
+  .plTopo b{display:block;font-size:.85rem;color:#e6e6e6;font-weight:600}
+  .plTopo svg{width:24px;height:24px;fill:none;stroke:#a7a7a7;stroke-width:1.6;flex:none}
+  .plCapa{margin:26px auto 22px;width:min(300px,82%)}
+  .plCapa svg{width:100%;display:block;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55))}
+  .plCapa.rodando svg{animation:bate 2.6s ease-in-out infinite}
+  .plInfo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .plInfo h3{font-size:1.45rem;font-weight:700;line-height:1.2}
+  .plArtista{font-size:1.02rem;color:#a7a7a7;margin-top:3px;line-height:1.3}
+  .plCurtir{background:none;border:none;cursor:pointer;padding:4px;flex:none;display:flex}
+  .plCurtir svg{width:30px;height:30px;fill:#d11a2a;transition:transform .2s}
+  .plCurtir.off svg{fill:none;stroke:#a7a7a7;stroke-width:2}
+  .plCurtir:active svg{transform:scale(1.3)}
+  .plProgresso{margin-top:18px}
+  input.plRange{
+    -webkit-appearance:none;appearance:none;display:block;width:100%;height:4px;border-radius:99px;
+    outline:none;cursor:pointer;
+    background:linear-gradient(to right,#d11a2a var(--p,0%),rgba(209,26,42,.3) var(--p,0%));
+  }
+  input.plRange::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#d11a2a;border:0}
+  input.plRange::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#d11a2a;border:0}
+  input.plRange::-moz-range-track{background:transparent}
+  .plTempos{display:flex;justify-content:space-between;font-size:.78rem;color:#a7a7a7;margin-top:9px}
+  .plControles{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+  .plControles button{background:none;border:none;cursor:pointer;padding:8px;color:#e6e6e6;display:flex}
+  .plControles button svg{width:28px;height:28px;fill:currentColor}
+  .plControles button svg.tr{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .plControles button.ativo{color:#ff4d5e}
+  .plControles .plPlay{width:66px;height:66px;border-radius:50%;background:#e4e4e4;color:#121212;align-items:center;justify-content:center;padding:0}
+  .plControles .plPlay svg{width:30px;height:30px}
+  .plPlay .ico-pause{display:none}
+  .rodando .plPlay .ico-play{display:none}
+  .rodando .plPlay .ico-pause{display:block}
+  .plPlay.chama{animation:anel 1.6s ease-out infinite}
+  @keyframes anel{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}100%{box-shadow:0 0 0 20px rgba(255,255,255,0)}}
+  .plDica{text-align:center;font-size:.85rem;color:#a7a7a7;margin-top:12px;min-height:1.2em}
+  .plDica a{color:#fff}
+  .plFrase{
+    margin-top:18px;background:#a30f14;border-radius:14px;
+    padding:22px 20px 26px;min-height:120px;
+    font-size:1.4rem;font-weight:700;line-height:1.3;
+  }
+  .plVolume{display:flex;align-items:center;gap:10px;margin-top:18px;color:#a7a7a7;font-size:.8rem}
+  .plVolume svg{width:18px;height:18px;fill:currentColor;flex:none}
+  .plVolume input{flex:1}
+  .plVolume span{width:2.8em;text-align:right}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition-duration:.01s!important}
+  }
+</style>
+</head>
+<body class="trancado">
+
+<!-- ============ INTRO ============ -->
+<div id="intro">
+  <div class="envelope" id="envelope">
+    <div class="cartinha" id="nomeEnvelope">Para você</div>
+    <div class="aba"></div>
+    <div class="selo">♥</div>
+  </div>
+  <div class="dica" id="dicaAbrir">toque no selo para abrir</div>
+</div>
+
+<!-- ============ FUNDO ============ -->
+<div id="fundo">
+  <div class="camada"></div>
+  <div class="camada"></div>
+</div>
+<canvas id="coracoes"></canvas>
+
+<!-- ============ CONTEÚDO ============ -->
+<main id="principal">
+
+  <!-- 1. Carta -->
+  <section class="pagina" data-foto="0">
+    <div class="cartao">
+      <h1 class="revela" id="titulo">Meu amor,</h1>
+      <div id="paragrafos"></div>
+      <span class="rolar revela">role para baixo ↓</span>
+    </div>
+  </section>
+
+  <!-- 1b. Nossa música (player estilo Spotify) -->
+  <section class="pagina" id="secMusica" data-foto="1">
+    <div class="playerCard revela" id="playerCard">
+      <div class="plTopo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg>
+        <div class="centro"><small id="plTopo1"></small><b id="plTopo2"></b></div>
+        <svg viewBox="0 0 24 24" style="fill:#a7a7a7;stroke:none" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+      </div>
+
+      <div class="plCapa" id="plCapa">
+        <svg viewBox="0 0 32 29.6" role="img" aria-label="Foto de nós dois em formato de coração">
+          <defs>
+            <linearGradient id="plGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a4405c"/><stop offset="1" stop-color="#3a1322"/></linearGradient>
+            <clipPath id="plCoracao"><path d="M23.6,0c-3.4,0-6.4,2.1-7.6,5.1C14.8,2.1,11.8,0,8.4,0,3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2,6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/></clipPath>
+          </defs>
+          <g clip-path="url(#plCoracao)">
+            <rect width="32" height="29.6" fill="url(#plGrad)"/>
+            <image id="plCapaImg" width="32" height="29.6" preserveAspectRatio="xMidYMid slice"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="plInfo">
+        <div><h3 id="plTitulo"></h3><div class="plArtista" id="plArtista"></div></div>
+        <button class="plCurtir" id="plCurtir" aria-label="curtir"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+      </div>
+
+      <div class="plProgresso">
+        <input type="range" class="plRange" id="plBarra" min="0" max="1000" value="0" aria-label="progresso da música">
+        <div class="plTempos"><span id="plAtual">0:00</span><span id="plTotal">0:00</span></div>
+      </div>
+
+      <div class="plControles">
+        <button id="plShuffle" aria-label="aleatório"><svg class="tr" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>
+        <button id="plPrev" aria-label="voltar ao início"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="plPlay" id="plPlay" aria-label="tocar ou pausar">
+          <svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="ico-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+        </button>
+        <button id="plNext" aria-label="próxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <button id="plRepetir" aria-label="repetir"><svg class="tr" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
+      </div>
+      <div class="plDica" id="plDica"></div>
+
+      <div class="plFrase" id="plFrase"></div>
+
+      <div class="plVolume" id="plVolumeLinha">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/></svg>
+        <input type="range" class="plRange" id="plVolume" min="0" max="100" value="30" aria-label="volume">
+        <span id="plVolumeTxt">30%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Contador -->
+  <section class="pagina" data-foto="2">
+    <div class="cartao">
+      <h2 class="revela">Nosso tempo juntos</h2>
+      <p class="revela" id="textoContador"></p>
+      <div class="contador revela">
+        <div><b id="cDias">0</b><span>dias</span></div>
+        <div><b id="cHoras">0</b><span>horas</span></div>
+        <div><b id="cMin">0</b><span>min</span></div>
+        <div><b id="cSeg">0</b><span>seg</span></div>
+      </div>
+      <p class="revela miniDica">e cada segundo valeu a pena ♥</p>
+      <p class="revela" id="textoNamoro" style="margin-top:16px"></p>
+    </div>
+  </section>
+
+  <!-- 2b. Nossa história (3 capítulos) -->
+  <section class="pagina" id="cap10" data-foto="3">
+    <div class="cartao">
+      <h2 class="revela"></h2>
+      <p class="revela subcap"></p>
+      <div class="linha"></div>
+    </div>
+  </section>
+  <section class="pagina" id="cap11" data-foto="4">
+    <div class="cartao">
+      <h2 class="revela"></h2>
+      <p class="revela subcap"></p>
+      <div class="linha"></div>
+    </div>
+  </section>
+  <section class="pagina" id="cap12" data-foto="5">
+    <div class="cartao">
+      <h2 class="revela"></h2>
+      <p class="revela subcap"></p>
+      <div class="linha"></div>
+      <p class="revela statsHistoria" id="statsHistoria"></p>
+    </div>
+  </section>
+
+  <!-- 3a. Polaroides -->
+  <section class="pagina" id="secPolaroids" data-foto="6">
+    <div class="cartao larga">
+      <h2 class="revela">Um pouquinho dos nossos registros!</h2>
+      <p class="revela">Incrível como todas nossas fotos são perfeitas, né amor?</p>
+      <div class="polaroids" id="polaroids"></div>
+    </div>
+  </section>
+
+  <!-- 3. Motivos -->
+  <section class="pagina" data-foto="7">
+    <div class="cartao">
+      <h2 class="revela">Motivos pelos quais te amo</h2>
+      <p class="revela">Toque nas cartas para descobrir.</p>
+      <div class="motivos revela" id="motivos"></div>
+    </div>
+  </section>
+
+  <!-- 4. Medidor de amor -->
+  <section class="pagina" data-foto="8">
+    <div class="cartao">
+      <h2 class="revela">Quanto eu te amo?</h2>
+      <p class="revela">Clique no coração e veja o tamanho do amor.</p>
+      <div class="revela">
+        <button class="botaoCoracao" id="coracaoClique" aria-label="encher de amor">❤️</button>
+        <div class="barra"><i id="barraAmor"></i></div>
+        <p id="msgAmor"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Promessas -->
+  <section class="pagina" data-foto="9">
+    <div class="cartao">
+      <h2 class="revela">Minhas promessas</h2>
+      <p class="revela" id="promessas"></p>
+    </div>
+  </section>
+
+  <!-- 6. Final: selo da promessa -->
+  <section class="pagina" data-foto="10">
+    <div class="cartao">
+      <h2 class="revela" id="perguntaFinal"></h2>
+      <p class="revela" id="subFinal"></p>
+
+      <div class="revela" id="areaSelo">
+        <div class="seloWrap">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="trilho" cx="60" cy="60" r="54"/>
+            <circle class="prog" id="seloProg" cx="60" cy="60" r="54"/>
+          </svg>
+          <button class="seloBtn" id="seloBtn" aria-label="Segure para lacrar a nossa promessa">♥</button>
+        </div>
+        <p class="miniDica" id="seloDica"></p>
+      </div>
+
+      <div id="resposta">
+        <div class="bilhete">
+          <div class="blTopo">Bilhete de amor</div>
+          <div class="blCorpo">
+            <div><small>Titular</small><b id="blNome"></b></div>
+            <div><small>Lacrado em</small><b id="blData"></b></div>
+            <div><small>Destino</small><b>Nossa vida juntos</b></div>
+            <div><small>Validade</small><b>Para sempre ∞</b></div>
+          </div>
+          <div class="blRodape" id="assinatura"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ ZOOM DAS POLAROIDES ============ -->
+<div id="lightbox" aria-hidden="true">
+  <figure class="polaroid grande">
+    <div class="foto" id="lbFoto"></div>
+    <figcaption id="lbLegenda"></figcaption>
+  </figure>
+</div>
+
+<script>
+/* ===================================================================
+   ✏️  CONFIGURAÇÕES — edite aqui
+   =================================================================== */
+const CONFIG = {
+  nomeDela: "Amor",                       // aparece no envelope e no bilhete final
+  seuNome: "Mateus",                      // assinatura final
+  dataConheceram: "2026-10-09T00:00:00",  // quando vocês se conheceram (AAAA-MM-DDTHH:MM:SS)
+  dataNamoro: "2026-12-09T00:00:00",      // dia do pedido de namoro
+
+  // Link da música do Spotify (Compartilhar > Copiar link da música)
+  spotifyLink: "https://open.spotify.com/intl-pt/track/13UY9fXJBE32mR6GUhYIfO?si=a6e53b140c394df7",
+  // MP3 da música (RECOMENDADO — é o jeito mais confiável): coloque o arquivo na mesma pasta
+  // do index.html (ex: "musica.mp3"). Com MP3 o volume começa em 30%.
+  // Se o arquivo não existir, a página usa o link do Spotify acima como plano B
+  // (o Spotify nem sempre toca no primeiro clique e não permite controlar o volume daqui).
+  arquivoMp3: "musica.mp3",
+  volume: 0.3,                            // volume inicial (0.3 = 30%)
+
+  // Player estilo Spotify
+  musicaTopo1: "Tocando da nossa história",
+  musicaTopo2: "Músicas curtidas",
+  musicaTitulo: "Incondicional",
+  musicaArtista: "Luan Santana",
+  capaMusica: "fotos/fotos1.jpg",         // foto que aparece dentro do coração
+  musicaFrase: "Eu e você, para sempre.", // cartão vermelho embaixo do player
+  // Música começa sozinha X segundos depois de abrir o envelope? 0 = NÃO (ela só toca quando
+  // ela apertar o play). Deixe 0 para ela dar play quando chegar nessa parte.
+  musicaAposSegundos: 0,
+
+  // Fotos de vocês (coloque na mesma pasta do index.html, ex: fotos/fotos1.jpg).
+  // Se a foto não existir, aparece um degradê.
+  fotos: [
+    "fotos/fotos1.jpg",
+    "fotos/fotos2.jpg",
+    "fotos/fotos3.jpg",
+    "fotos/fotos4.jpg",
+    "fotos/fotos5.jpg",
+    "fotos/fotos6.jpg",
+    "fotos/fotos7.jpg",
+    "fotos/fotos8.jpg",
+    "fotos/fotos9.jpg"
+  ],
+
+  // Legendas das polaroides (uma para cada foto, na mesma ordem de "fotos")
+  legendasPolaroid: [
+    "Nosso primeiro encontro!",
+    "O Nerd com cara de coitado",
+    "Nosso McDonald's de madrugada",
+    "Nós! Felizes, sempre!",
+    "Me mordendo, sempre...",
+    "Momentos de McDonald's, sempre especiais!",
+    "Que casal hein! 😍",
+    "Como todos dizem, a gente combina demais!",
+    "E por fim, a nossa FOTO!"
+  ],
+
+  titulo: "Minha pequena, minha princesa, minha mulher, meu amor!",
+  // Pode colocar quantos parágrafos quiser: todos aparecem.
+  paragrafos: [
+    "Quero começar esse texto falando sobre como mudou minha vida em tão pouco tempo. A garota que desde o primeiro dia de conversa eu me apaixonei, a garota na qual me fez bem todos os dias desde que nos conhecemos, a garota que me fez abrir um sorriso de orelha a orelha à primeira vista pessoalmente! Meu amor, você é a pessoa mais especial que conheci na minha vida todinha! Você é a pessoa onde encontro paz, em qualquer ocasião. Você me faz feliz, você me faz sentir amado, você sempre me faz bem!",
+    "Meu amor, eu quero viver minha vida inteira com você! Em pouco tempo tive certeza disso, você me mostrou ser a pessoa mais incrível desse mundo! Estou escrevendo esse texto as 5h20 da manhã, pois não consigo dormir pensando no quão apaixonado eu sou por você! Falo isso porque todas minhas noites desde que chegou em minha vida são mais tranquilas, de pensar que ao acordar tenho uma pessoa maravilhosa ao meu lado, para me apoiar, para me ouvir, para me fazer feliz de todas as formas!",
+    "Com você consigo me sentir tão leve! Não sentia algo assim desde criança, e sinto que com você posso ser aquele menino que brincava, dava risadas e sempre teve felicidade no olhar!",
+    "Sinto que faltam palavras, faltam parágrafos, mas, é de coração que eu te envio isso.",
+    "Muito obrigado por tudo, você muda minha vida todos os dias, e eu sou o homem mais feliz desse mundo, meu amor, eu te amo infinitamente! 🤍"
+  ],
+
+  textoContador: "Desde 09/10, o dia em que a nossa história começou, já se passaram:",
+
+  // Capítulos da linha do tempo (a chave é o número do mês)
+  capitulos: {
+    "10": { titulo: "Outubro",  sub: "Onde tudo começou" },
+    "11": { titulo: "Novembro", sub: "A gente se descobrindo" },
+    "12": { titulo: "Dezembro", sub: "Agora é oficial" }
+  },
+
+  // Nossa história: d = dia/mês (2026), marco = momento especial (destacado)
+  historia: [
+    { d:"09/10", marco:true, e:"🌟", t:"Nossa primeira conversa", txt:"Uma conversa simples que, sem a gente saber, era o começo de tudo." },
+    { d:"17/10", marco:true, e:"🎬", t:"Primeiro encontro", txt:"Cinema. As luzes apagaram, mas os brilhos nos seus olhos iluminavam tudo." },
+    { d:"21/10", t:"Primeiro McDonald's", txt:"Nascia ali uma tradição: batata frita e nossas conversas." },
+    { d:"24/10", t:"Hamburgueria", txt:"Nossa hamburgueria! O momento em que virou a chave para o nosso relacionamento." },
+    { d:"28/10", t:"McDonald's e sinuca", txt:"Mais um McDonald's (já era o nosso cantinho) e uma partida de sinuca para tentar te ensinar, rs" },
+    { d:"30/10", marco:true, e:"👨‍👩‍👧", t:"Você conheceu a minha família", txt:"Um grande passo, você com nervosismo mas de cara todos já te amavam!" },
+
+    { d:"01/11", t:"Jerônimo e casa da Gabi", txt:"Rolê, amigos e você do meu lado. Dia bom é dia com você." },
+    { d:"04/11", t:"McDonald's", txt:"Nosso McDonald's! Sempre com boas conversas." },
+    { d:"06/11", t:"Salão, buquê e McDonald's", txt:"Um dia muito especial, que você acertou na intuição e recebeu o primeiro buquê e, claro, o nosso McDonald's de sempre." },
+    { d:"07/11", marco:true, e:"🏡", t:"Eu conheci a sua família", txt:"Foi a minha vez de ficar nervoso e de me sentir muito bem-vindo." },
+    { d:"09/11", t:"Na minha casa", txt:"A casa fica mais bonita com você dentro." },
+    { d:"13/11", t:"Aniversário da minha vó", txt:"Você no meio da família como se sempre tivesse feito parte dela." },
+    { d:"14/11", t:"Basquete e minha casa", txt:"Um dia de basquete e, pra fechar bem, a minha casa." },
+    { d:"15/11", t:"Na sua casa", txt:"Aquele conforto de estar no seu cantinho." },
+    { d:"21/11", t:"Resenha na minha casa", txt:"Resenha, risada e você no meio de tudo." },
+    { d:"22/11", t:"Pizza na casa da minha irmã", txt:"Pizza em família, e você já se sentindo em casa." },
+    { d:"25/11", t:"Na sua casa", txt:"Um dia comum que, com você, vira especial." },
+    { d:"27/11", t:"Dormi na sua casa", txt:"Dormir bem é fácil quando o coração está tranquilo." },
+    { d:"28/11", t:"De novo na sua casa", txt:"Porque uma noite nunca é suficiente." },
+
+    { d:"04/12", t:"Na minha casa", txt:"Saudade matada, daquelas que só um abraço resolve." },
+    { d:"05/12", t:"Busca Busca e Nino", txt:"Mais um capítulo de rolê, cheio de felicidade." },
+    { d:"07/12", t:"Na sua casa", txt:"Com certas faíscas entre nós, mas sempre conseguimos nos resolver com nossa maturidade!" },
+    { d:"08/12", t:"Na sua casa de novo", txt:"A véspera de um dia que eu não ia esquecer (você desconfiava, mas só eu sabia!)." },
+    { d:"09/12", marco:true, e:"💍", t:"O PEDIDO DE NAMORO", txt:"No nosso segundo mês, no nosso momento de paz, você disse sim! O melhor dia da minha vida, até agora." },
+    { d:"11/12", t:"Na minha casa", txt:"Já namorando: nada de demais, mas tudo de especial." },
+    { d:"12/12", t:"Batata na hamburgueria", txt:"Batata frita a gente divide. Você, só eu." },
+    { d:"13/12", t:"Liberdade e minha casa", txt:"Passeio pela Liberdade e depois a minha casa pra descansar juntinhos." },
+    { d:"16/12", t:"Na sua casa", txt:"Porque a saudade não espera o fim de semana." },
+    { d:"18/12", t:"Shopping e minha casa", txt:"Passeio no shopping e, depois, minha casa, como a gente gosta." },
+    { d:"19/12", t:"Aniversário do meu sobrinho e Bar do Nino", txt:"Família, amigos e você do meu lado." }
+  ],
+
+  motivos: [
+    "Você é a pessoa que me entende sem eu precisar falar nada",
+    "Você é a pessoa que me faz rir mesmo nos dias ruins",
+    "Você é a pessoa que me inspira a ser melhor todos os dias",
+    "Você é a pessoa que me faz sentir amado, e muito!",
+    "Você é a pessoa que me faz sentir completo",
+    "Você é a mulher da minha vida, meu amor!"
+  ],
+
+  mensagensAmor: [
+    "Só começando…",
+    "Já tá crescendo!",
+    "Isso aqui não cabe no peito!",
+    "Não tem tamanho, não tem medida, não tem fim…",
+    "Infinito! ♾️"
+  ],
+
+  promessas: "Prometo te escolher todos os dias, prometo amar você cada vez mais, prometo cuidar de você, prometo te respeitar, prometo te apoiar, prometo te fazer feliz, prometo ser seu porto seguro, prometo ser seu melhor amigo e seu amor, PARA SEMPRE EU E VOCÊ!",
+
+  // Final: selo da promessa
+  perguntaFinal: "E agora uma promessa nossa!",
+  subFinal: "Não importa o que aconteça, eu quero estar ao seu lado.",
+  segurarSegundos: 3,                     // quanto tempo ela precisa segurar o selo
+  respostaFinalAssinatura: "Com todo meu amor,"   // o seu nome (seuNome) é adicionado depois
+};
+
+/* ===================================================================
+   ⚙️  A partir daqui é o funcionamento da página
+   =================================================================== */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+
+/* ---------- Preenche textos ---------- */
+$('#nomeEnvelope').textContent = "Para " + CONFIG.nomeDela;
+$('#titulo').textContent = CONFIG.titulo;
+CONFIG.paragrafos.forEach(txt=>{            // TODOS os parágrafos (não só 3)
+  const p = document.createElement('p');
+  p.className = 'revela';
+  p.textContent = txt;
+  $('#paragrafos').appendChild(p);
+});
+$('#textoContador').textContent = CONFIG.textoContador;
+$('#promessas').textContent = CONFIG.promessas;
+$('#perguntaFinal').textContent = CONFIG.perguntaFinal;
+$('#subFinal').textContent = CONFIG.subFinal;
+$('#assinatura').textContent = CONFIG.respostaFinalAssinatura + " " + CONFIG.seuNome;
+
+/* ---------- Fundo com fotos que mudam ao rolar ---------- */
+const camadas = $$('#fundo .camada');
+const gradientes = [
+  "linear-gradient(135deg,#7a2a45,#2d0f1c)",
+  "linear-gradient(135deg,#8c3a52,#3a1424)",
+  "linear-gradient(135deg,#6a2a50,#240f2a)",
+  "linear-gradient(135deg,#9a3b4f,#33121b)",
+  "linear-gradient(135deg,#7d3358,#2b1024)",
+  "linear-gradient(135deg,#a4405c,#3a1322)"
+];
+function bgDe(i){
+  const foto = CONFIG.fotos[i % CONFIG.fotos.length];
+  // se a imagem falhar, o degradê aparece por baixo
+  return `url("${foto}"), ${gradientes[i % gradientes.length]}`;
+}
+let camadaAtual = 0, fotoAtual = -1;
+function trocaFoto(i){
+  if(i === fotoAtual) return;
+  fotoAtual = i;
+  const nova = camadas[camadaAtual ^ 1];
+  const velha = camadas[camadaAtual];
+  nova.style.backgroundImage = bgDe(i);
+  nova.classList.remove('ativa'); void nova.offsetWidth; // reinicia o zoom
+  nova.classList.add('ativa');
+  velha.classList.remove('ativa');
+  camadaAtual ^= 1;
+}
+trocaFoto(0);
+
+const obsFoto = new IntersectionObserver(entradas=>{
+  entradas.forEach(e=>{
+    if(e.isIntersecting) trocaFoto(Number(e.target.dataset.foto));
+  });
+},{threshold:.55});
+$$('section.pagina').forEach(s=>obsFoto.observe(s));
+
+/* ---------- Revelar elementos ao rolar ---------- */
+const obsRevela = new IntersectionObserver(entradas=>{
+  entradas.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('on'); } });
+},{threshold:.2});
+$$('.revela').forEach(el=>obsRevela.observe(el));
+
+/* ---------- Envelope ---------- */
+const envelope = $('#envelope');
+let aberto = false;
+envelope.addEventListener('click', ()=>{
+  if(aberto) return;
+  aberto = true;
+  envelope.classList.add('aberto');
+  $('#dicaAbrir').style.opacity = 0;
+  explosao(innerWidth/2, innerHeight/2, 40);
+  agendaMusica();
+  setTimeout(()=>{
+    $('#intro').classList.add('some');
+    $('#principal').classList.add('visivel');
+    document.body.classList.remove('trancado');
+    window.scrollTo(0,0);
+  }, 2600);
+});
+
+/* ---------- Corações caindo + explosões (canvas) ---------- */
+const cv = $('#coracoes'), ctx = cv.getContext('2d');
+let W, H, dpr = Math.min(devicePixelRatio||1, 2);
+function ajusta(){
+  W = innerWidth; H = innerHeight;
+  cv.width = W*dpr; cv.height = H*dpr;
+  cv.style.width = W+'px'; cv.style.height = H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+ajusta(); addEventListener('resize', ajusta);
+
+const particulas = [];
+const emojis = ["❤","💖","💗","💕","✨","🌸"];
+function novoCoracaoQueda(){
+  particulas.push({
+    x: Math.random()*W, y: -20,
+    vx: (Math.random()-.5)*.5, vy: .6+Math.random()*1.2,
+    tam: 12+Math.random()*18,
+    osc: Math.random()*6, vida: 1, queda:true,
+    e: emojis[Math.floor(Math.random()*emojis.length)],
+    alfa: .35+Math.random()*.45
+  });
+}
+function explosao(x,y,n=18){
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, v = 2+Math.random()*5;
+    particulas.push({
+      x,y, vx:Math.cos(a)*v, vy:Math.sin(a)*v-2,
+      tam: 14+Math.random()*20, vida:1, queda:false,
+      e: emojis[Math.floor(Math.random()*emojis.length)], alfa:1
+    });
+  }
+}
+function brilho(x,y){
+  particulas.push({
+    x,y,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2-.4,
+    tam:8+Math.random()*8,vida:1,queda:false,e:"✨",alfa:1,rapido:true
+  });
+}
+let ultimo = 0;
+function loop(t){
+  ctx.clearRect(0,0,W,H);
+  if(t-ultimo > 700 && particulas.length < 60){ novoCoracaoQueda(); ultimo = t; }
+  for(let i=particulas.length-1;i>=0;i--){
+    const p = particulas[i];
+    if(p.queda){
+      p.osc += .03; p.x += p.vx + Math.sin(p.osc)*.6; p.y += p.vy;
+      if(p.y > H+30) { particulas.splice(i,1); continue; }
+    } else {
+      p.x += p.vx; p.y += p.vy; p.vy += .12;
+      p.vida -= p.rapido ? .03 : .014;
+      if(p.vida<=0){ particulas.splice(i,1); continue; }
+    }
+    ctx.globalAlpha = Math.max(0, p.alfa * (p.queda?1:p.vida));
+    ctx.font = p.tam+"px serif";
+    ctx.fillText(p.e, p.x, p.y);
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* explosão de corações ao clicar/tocar em qualquer lugar */
+addEventListener('pointerdown', e=>{
+  if(e.target.closest('.playerCard button, .playerCard input, #lightbox, #seloBtn')) return;
+  explosao(e.clientX, e.clientY, 10);
+});
+/* rastro de brilhos no mouse */
+let ultBrilho = 0;
+addEventListener('pointermove', e=>{
+  if(e.pointerType==='touch') return;
+  const t = performance.now();
+  if(t-ultBrilho>45){ brilho(e.clientX,e.clientY); ultBrilho=t; }
+});
+
+/* ---------- Contador ---------- */
+const inicio = new Date(CONFIG.dataConheceram).getTime();
+function atualizaContador(){
+  let d = Math.max(0, Date.now()-inicio)/1000;
+  const dias = Math.floor(d/86400); d-=dias*86400;
+  const h = Math.floor(d/3600); d-=h*3600;
+  const m = Math.floor(d/60); const s = Math.floor(d-m*60);
+  $('#cDias').textContent = dias;
+  $('#cHoras').textContent = String(h).padStart(2,'0');
+  $('#cMin').textContent = String(m).padStart(2,'0');
+  $('#cSeg').textContent = String(s).padStart(2,'0');
+}
+atualizaContador(); setInterval(atualizaContador,1000);
+
+/* ---------- Namoro (texto abaixo do contador) ---------- */
+(function(){
+  const dias = Math.max(0, Math.floor((Date.now()-new Date(CONFIG.dataNamoro).getTime())/86400000));
+  $('#textoNamoro').textContent = dias === 0
+    ? "E hoje é o nosso primeiro dia de namoro! 💖"
+    : `E oficialmente namorando há ${dias} dia${dias>1?'s':''}, desde o pedido de 09/12 💖`;
+})();
+
+/* ---------- Linha do tempo (nossa história) ---------- */
+(function(){
+  const hist = CONFIG.historia;
+  Object.keys(CONFIG.capitulos).forEach(mes=>{
+    const cap = CONFIG.capitulos[mes];
+    const sec = $('#cap'+mes);
+    if(!sec) return;
+    $('h2', sec).textContent = cap.titulo;
+    $('.subcap', sec).textContent = cap.sub;
+    const linha = $('.linha', sec);
+    hist.filter(h=>h.d.split('/')[1]===mes).forEach(h=>{
+      const [dia, m] = h.d.split('/').map(Number);
+      const sem = new Date(2026, m-1, dia).toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
+      const ev = document.createElement('div');
+      ev.className = 'evento revela' + (h.marco ? ' marco' : '');
+      ev.innerHTML = `<span class="ponto"></span><div class="conteudo"><small></small><strong></strong><p></p></div>`;
+      $('.ponto', ev).textContent = h.e || "♥";
+      $('small', ev).textContent = `${sem} · ${h.d}`;
+      $('strong', ev).textContent = h.t;
+      $('p', ev).textContent = h.txt;
+      linha.appendChild(ev);
+      obsRevela.observe(ev);
+      if(h.marco) ev.addEventListener('click', e=>explosao(e.clientX, e.clientY, 14));
+    });
+  });
+  const dias = Math.max(1, Math.floor((Date.now()-new Date(CONFIG.dataConheceram).getTime())/86400000));
+  $('#statsHistoria').innerHTML = `<b>${hist.length}</b> encontros em <b>${dias}</b> dias.<br>E isso é só o começo ♥`;
+})();
+
+/* ---------- Cartas virando (motivos) ---------- */
+const cont = $('#motivos');
+CONFIG.motivos.forEach(txt=>{
+  const c = document.createElement('div');
+  c.className = 'motivo';
+  c.innerHTML = `<div class="miolo"><div class="frente">💌</div><div class="verso"></div></div>`;
+  $('.verso', c).textContent = txt;
+  c.addEventListener('click', e=>{
+    c.classList.toggle('virado');
+    explosao(e.clientX, e.clientY, 8);
+  });
+  cont.appendChild(c);
+});
+
+/* ---------- Medidor de amor ---------- */
+let amor = 0;
+$('#coracaoClique').addEventListener('click', e=>{
+  amor = Math.min(100, amor+7);
+  $('#barraAmor').style.width = amor+'%';
+  const idx = Math.min(CONFIG.mensagensAmor.length-1, Math.floor(amor/100*CONFIG.mensagensAmor.length));
+  $('#msgAmor').textContent = CONFIG.mensagensAmor[idx];
+  explosao(e.clientX, e.clientY, 6);
+  if(amor>=100){
+    for(let i=0;i<5;i++) setTimeout(()=>explosao(Math.random()*W, Math.random()*H*.7, 30), i*250);
+  }
+});
+
+/* ---------- FINAL: segure o selo para lacrar a promessa ---------- */
+(function(){
+  const btn = $('#seloBtn'), prog = $('#seloProg'), dica = $('#seloDica');
+  const CIRC = 339.3;                                  // circunferência do anel (2·π·54)
+  const DURACAO = (CONFIG.segurarSegundos || 3) * 1000;
+  const DICA_INICIAL = 'segure o selo com o dedo para lacrar a nossa promessa';
+  let segurando = false, lacrado = false, inicioMs = 0, raf = 0;
+  dica.textContent = DICA_INICIAL;
+
+  function centro(){
+    const r = btn.getBoundingClientRect();
+    return [r.left + r.width/2, r.top + r.height/2, r];
+  }
+
+  function passo(t){
+    if(!segurando) return;
+    const p = Math.min(1, (t - inicioMs) / DURACAO);
+    prog.style.strokeDashoffset = CIRC * (1 - p);
+    btn.style.setProperty('--bat', (1.4 - p * 1.05).toFixed(2) + 's');   // coração acelera
+    dica.textContent = p < .34 ? 'continue segurando…'
+                     : p < .67 ? 'sinta o coração acelerar…'
+                     : 'quase lá…';
+    if(Math.random() < .15 + p*.35){
+      const [,, r] = centro();
+      brilho(r.left + Math.random()*r.width, r.top + Math.random()*r.height);
+    }
+    if(p >= 1){ lacra(); return; }
+    raf = requestAnimationFrame(passo);
+  }
+
+  function comeca(e){
+    if(lacrado || segurando) return;
+    if(e && e.cancelable) e.preventDefault();
+    segurando = true;
+    inicioMs = performance.now();
+    btn.classList.add('segurando');
+    prog.style.transition = 'none';
+    try{ navigator.vibrate && navigator.vibrate(30); }catch(_){}
+    raf = requestAnimationFrame(passo);
+  }
+
+  function solta(){
+    if(!segurando) return;
+    segurando = false;
+    cancelAnimationFrame(raf);
+    btn.classList.remove('segurando');
+    if(lacrado) return;
+    prog.style.transition = 'stroke-dashoffset .6s ease';
+    prog.style.strokeDashoffset = CIRC;
+    btn.style.removeProperty('--bat');
+    dica.textContent = 'não solte! segure até o anel fechar 💗';
+  }
+
+  function lacra(){
+    segurando = false; lacrado = true;
+    cancelAnimationFrame(raf);
+    prog.style.strokeDashoffset = 0;
+    btn.classList.remove('segurando');
+    btn.classList.add('lacrado');
+    btn.style.removeProperty('--bat');
+    try{ navigator.vibrate && navigator.vibrate([80,60,200]); }catch(_){}
+
+    const [cx, cy] = centro();
+    explosao(cx, cy, 60);
+    for(let i=0;i<9;i++) setTimeout(()=>explosao(Math.random()*W, Math.random()*H*.8, 35), 300 + i*280);
+
+    $('#perguntaFinal').textContent = 'Promessa lacrada 💞';
+    $('#blNome').textContent = CONFIG.nomeDela;
+    $('#blData').textContent = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+    dica.style.display = 'none';
+    setTimeout(()=>{
+      $('#resposta').classList.add('on');
+      $('#resposta').scrollIntoView({behavior:'smooth', block:'center'});
+    }, 900);
+  }
+
+  btn.addEventListener('pointerdown', comeca);
+  addEventListener('pointerup', solta);
+  addEventListener('pointercancel', solta);
+  btn.addEventListener('contextmenu', e=>e.preventDefault());
+  btn.addEventListener('keydown', e=>{ if((e.key===' '||e.key==='Enter') && !e.repeat){ e.preventDefault(); comeca(); } });
+  btn.addEventListener('keyup', e=>{ if(e.key===' '||e.key==='Enter') solta(); });
+})();
+
+/* ---------- Polaroides ---------- */
+const lb = $('#lightbox');
+function abreLightbox(src, legenda, i){
+  $('#lbFoto').style.backgroundImage = `url("${src}"), ${gradientes[i % gradientes.length]}`;
+  $('#lbLegenda').textContent = legenda;
+  lb.classList.add('on');
+}
+lb.addEventListener('click', ()=>lb.classList.remove('on'));
+addEventListener('keydown', e=>{ if(e.key==='Escape') lb.classList.remove('on'); });
+
+(function(){
+  const cont = $('#polaroids');
+  const giros = [-4, 3, -2, 5, -3, 2, -5, 4, -1];
+  CONFIG.fotos.slice(0, 9).forEach((src, i)=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'pol revela';
+    wrap.style.transitionDelay = ((i % 3) * 0.15) + 's';
+    wrap.innerHTML = `<figure class="polaroid"><div class="foto"></div><figcaption></figcaption></figure>`;
+    const fig = $('figure', wrap);
+    const legenda = (CONFIG.legendasPolaroid || [])[i] || '♥';
+    fig.style.setProperty('--r', giros[i % giros.length] + 'deg');
+    $('.foto', wrap).style.backgroundImage = `url("${src}"), ${gradientes[i % gradientes.length]}`;
+    $('figcaption', wrap).textContent = legenda;
+    fig.addEventListener('click', ()=>abreLightbox(src, legenda, i));
+    cont.appendChild(wrap);
+    obsRevela.observe(wrap);
+  });
+})();
+
+/* ---------- Player estilo Spotify ---------- */
+const card = $('#playerCard');
+const plBarra = $('#plBarra'), plVolume = $('#plVolume');
+$('#plTopo1').textContent = CONFIG.musicaTopo1;
+$('#plTopo2').textContent = CONFIG.musicaTopo2;
+$('#plTitulo').textContent = CONFIG.musicaTitulo;
+$('#plArtista').textContent = CONFIG.musicaArtista;
+$('#plFrase').textContent = CONFIG.musicaFrase;
+$('#plCapaImg').setAttribute('href', CONFIG.capaMusica);
+
+const fmt = s => {
+  s = Math.max(0, Math.floor(s || 0));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+
+let modo = null;                    // 'mp3' ou 'spotify'
+let audio = null, spCtrl = null, spJaTocou = false, querTocar = false;
+let tocando = false, dur = 0, pos = 0;
+let arrastando = false, repetir = false, iniciado = false, usuarioMexeu = false;
+
+function pinta(){
+  card.classList.toggle('rodando', tocando);
+  $('#plCapa').classList.toggle('rodando', tocando);
+  if(!arrastando) plBarra.value = dur > 0 ? Math.round((pos / dur) * 1000) : 0;
+  plBarra.style.setProperty('--p', (plBarra.value / 10) + '%');
+  $('#plAtual').textContent = fmt(pos);
+  $('#plTotal').textContent = fmt(dur);
+  if(tocando){
+    $('#plPlay').classList.remove('chama');
+    $('#plDica').textContent = '';
+  }
+}
+
+function pintaVolume(){
+  plVolume.style.setProperty('--p', plVolume.value + '%');
+  $('#plVolumeTxt').textContent = plVolume.value + '%';
+}
+plVolume.value = Math.round((CONFIG.volume ?? 0.3) * 100);
+pintaVolume();
+pinta();
+
+function iniciaMp3(){
+  modo = 'mp3';
+  audio = new Audio();
+  audio.preload = 'auto';
+  audio.volume = CONFIG.volume ?? 0.3;
+  audio.loop = repetir;
+  audio.src = CONFIG.arquivoMp3;
+  audio.addEventListener('loadedmetadata', ()=>{ dur = audio.duration || 0; pinta(); });
+  audio.addEventListener('timeupdate', ()=>{ pos = audio.currentTime; dur = audio.duration || dur; pinta(); });
+  audio.addEventListener('play', ()=>{ tocando = true; pinta(); });
+  audio.addEventListener('pause', ()=>{ tocando = false; pinta(); });
+  audio.addEventListener('ended', ()=>{ tocando = false; pos = 0; pinta(); });
+  audio.addEventListener('error', ()=>{          // MP3 não encontrado: usa o Spotify
+    if(modo === 'mp3'){ audio = null; tocando = false; iniciaSpotify(); }
+  });
+  $('#plVolumeLinha').style.display = '';
+}
+
+function avisoSpotify(){
+  // se depois de 3,5s não começou a tocar, oferece abrir direto no Spotify
+  setTimeout(()=>{
+    if(tocando) return;
+    const d = $('#plDica');
+    d.textContent = 'Não começou? ';
+    const a = document.createElement('a');
+    a.href = CONFIG.spotifyLink; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'abrir no Spotify';
+    d.appendChild(a);
+  }, 3500);
+}
+
+function iniciaSpotify(){
+  modo = 'spotify';
+  $('#plVolumeLinha').style.display = 'none';     // o Spotify não deixa controlar o volume
+  const m = CONFIG.spotifyLink.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
+  if(!m){
+    $('#plDica').textContent = 'Configure o MP3 ou o link do Spotify no topo do código.';
+    return;
+  }
+  // iframe "escondido" (quase transparente, mas dentro da tela: alguns navegadores bloqueiam o que está fora dela)
+  const escondido = document.createElement('div');
+  escondido.style.cssText = 'position:fixed;bottom:0;right:0;width:300px;height:152px;opacity:.01;pointer-events:none;z-index:-1;';
+  const alvo = document.createElement('div');
+  escondido.appendChild(alvo);
+  document.body.appendChild(escondido);
+  window.onSpotifyIframeApiReady = IFrameAPI=>{
+    IFrameAPI.createController(alvo, { uri: `spotify:${m[1]}:${m[2]}`, width: 300, height: 152 }, ctrl=>{
+      spCtrl = ctrl;
+      ctrl.addListener('playback_update', e=>{
+        const d = e.data || {};
+        tocando = !d.isPaused;
+        dur = (d.duration || 0) / 1000;
+        pos = (d.position || 0) / 1000;
+        pinta();
+      });
+      if(querTocar){                // ela já tinha apertado play enquanto carregava
+        querTocar = false;
+        ctrl.play(); spJaTocou = true;
+        avisoSpotify();
+      }
+    });
+  };
+  const s = document.createElement('script');
+  s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+  s.async = true;
+  document.body.appendChild(s);
+}
+
+function iniciaPlayer(){
+  if(iniciado) return;
+  iniciado = true;
+  if(CONFIG.arquivoMp3) iniciaMp3(); else iniciaSpotify();
+}
+
+function tocaOuPausa(){
+  if(modo === 'mp3' && audio){
+    if(audio.paused){
+      audio.play().catch(()=>{ $('#plDica').textContent = 'não consegui tocar o arquivo de música :('; });
+    } else audio.pause();
+  } else if(modo === 'spotify'){
+    if(!spCtrl){
+      querTocar = true;
+      $('#plDica').textContent = 'carregando a música…';
+      return;
+    }
+    if(tocando) spCtrl.pause();
+    else if(spJaTocou) spCtrl.resume();
+    else { spCtrl.play(); spJaTocou = true; avisoSpotify(); }
+  } else {
+    // player ainda iniciando: tenta de novo daqui a pouco
+    iniciaPlayer();
+    setTimeout(tocaOuPausa, 400);
+  }
+}
+
+function buscar(frac){
+  const t = frac * dur;
+  if(modo === 'mp3' && audio) audio.currentTime = t;
+  else if(spCtrl) spCtrl.seek(t);
+  pos = t; pinta();
+}
+
+function estouraEm(el, n = 10){
+  const r = el.getBoundingClientRect();
+  explosao(r.left + r.width / 2, r.top + r.height / 2, n);
+}
+
+$('#plPlay').addEventListener('click', ()=>{ usuarioMexeu = true; tocaOuPausa(); });
+plBarra.addEventListener('input', ()=>{ arrastando = true; pos = (plBarra.value / 1000) * dur; pinta(); });
+plBarra.addEventListener('change', ()=>{ arrastando = false; usuarioMexeu = true; buscar(plBarra.value / 1000); });
+plVolume.addEventListener('input', ()=>{ if(audio) audio.volume = plVolume.value / 100; pintaVolume(); });
+$('#plPrev').addEventListener('click', ()=>{ usuarioMexeu = true; buscar(0); });
+$('#plNext').addEventListener('click', e=>estouraEm(e.currentTarget, 12));
+$('#plShuffle').addEventListener('click', e=>estouraEm(e.currentTarget, 12));
+$('#plRepetir').addEventListener('click', e=>{
+  repetir = !repetir;
+  e.currentTarget.classList.toggle('ativo', repetir);
+  if(audio) audio.loop = repetir;
+});
+$('#plCurtir').addEventListener('click', e=>{
+  const b = e.currentTarget;
+  b.classList.toggle('off');
+  if(!b.classList.contains('off')) estouraEm(b, 14);
+});
+
+function pedeToque(){
+  $('#plPlay').classList.add('chama');
+  $('#plDica').textContent = 'toque no ▶ para ouvir a nossa música';
+}
+
+// Só é usado se você definir musicaAposSegundos > 0 (por padrão a música NÃO toca sozinha)
+function tentaTocar(tentativa = 0){
+  if(usuarioMexeu || tocando) return;
+  if(modo === 'mp3' && audio){
+    audio.play().catch(pedeToque);
+  } else if(modo === 'spotify'){
+    if(!spCtrl){
+      if(tentativa < 12) setTimeout(()=>tentaTocar(tentativa + 1), 500); else pedeToque();
+      return;
+    }
+    spCtrl.play(); spJaTocou = true;
+    setTimeout(()=>{ if(!tocando) pedeToque(); }, 3000);
+  } else if(tentativa < 12){
+    setTimeout(()=>tentaTocar(tentativa + 1), 500);
+  } else {
+    pedeToque();
+  }
+}
+
+function agendaMusica(){
+  const seg = CONFIG.musicaAposSegundos;
+  if(seg > 0) setTimeout(()=>tentaTocar(), seg * 1000);
+}
+
+// prepara o player já no carregamento da página (pausado, esperando o play dela)
+iniciaPlayer();
+</script>
+</body>
+</html>
